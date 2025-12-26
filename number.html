@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>숫자 빨리 찾기 게임</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Poppins:wght@700;900&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(255, 107, 107, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(78, 205, 196, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(255, 195, 113, 0.3) 0%, transparent 50%);
+            animation: gradient-shift 15s ease infinite;
+            pointer-events: none;
+        }
+
+        @keyframes gradient-shift {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1728px;
+            height: 90vh;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%) translateY(-100%) rotate(45deg);
+            }
+
+            100% {
+                transform: translateX(100%) translateY(100%) rotate(45deg);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .title {
+            font-size: 3em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .control-panel {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .range-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .range-control label {
+            color: white;
+            font-weight: 500;
+            font-size: 1.1em;
+        }
+
+        .number-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-number {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-number:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-number:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .number-input {
+            width: 80px;
+            height: 40px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: 600;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        .number-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-start {
+            padding: 15px 50px;
+            font-size: 1.3em;
+            font-weight: 700;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(245, 87, 108, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 12px 35px rgba(245, 87, 108, 0.6);
+        }
+
+        .btn-start:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        .timer-display {
+            font-family: 'Poppins', monospace;
+            font-size: 2.5em;
+            font-weight: 900;
+            color: white;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px 40px;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            min-width: 200px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            letter-spacing: 3px;
+        }
+
+        .game-area {
+            flex: 1;
+            position: relative;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            overflow: hidden;
+        }
+
+        .number-box {
+            position: absolute;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            /* More transparent */
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            /* More transparent */
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .number-box:hover {
+            transform: scale(1.1) rotate(2deg);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            /* More transparent */
+        }
+
+        .number-box.clicked {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.08);
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .number-box.clicked:hover {
+            transform: none;
+        }
+
+        .number-text {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.2em;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 3px 15px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .number-box.clicked .number-text {
+            text-decoration: line-through;
+            opacity: 0.3;
+            color: #ccc;
+        }
+
+        .error-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            padding: 30px 50px;
+            border-radius: 20px;
+            font-size: 1.5em;
+            font-weight: 700;
+            box-shadow: 0 10px 40px rgba(238, 90, 111, 0.6);
+            z-index: 1000;
+            animation: errorPulse 0.5s ease;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes errorPulse {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+            }
+
+            50% {
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .completion-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            color: white;
+            padding: 50px 70px;
+            border-radius: 25px;
+            font-size: 2em;
+            font-weight: 700;
+            box-shadow: 0 15px 50px rgba(68, 160, 141, 0.6);
+            z-index: 1000;
+            text-align: center;
+            border: 3px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .completion-message.show {
+            animation: completionPop 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+        }
+
+        @keyframes completionPop {
+            0% {
+                transform: translate(-50%, -50%) scale(0) rotate(-180deg);
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(1) rotate(0deg);
+            }
+        }
+
+        .completion-time {
+            font-family: 'Poppins', monospace;
+            font-size: 1.5em;
+            margin-top: 20px;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        @media (max-width: 1200px) {
+            .title {
+                font-size: 2em;
+            }
+
+            .number-text {
+                font-size: 1.5em;
+            }
+
+            .timer-display {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">✨ 숫자 빨리 찾기 게임 ✨</h1>
+        </div>
+
+        <div class="control-panel">
+            <div class="range-control">
+                <label>숫자 범위:</label>
+                <div class="number-input-wrapper">
+                    <button class="btn-number" onclick="decrementMin()">−</button>
+                    <input type="number" id="minNumber" class="number-input" value="1" min="1" max="100"
+                        onchange="validateRange()">
+                    <button class="btn-number" onclick="incrementMin()">+</button>
+                </div>
+                <span style="color: white; font-size: 1.2em;">~</span>
+                <div class="number-input-wrapper">
+                    <button class="btn-number" onclick="decrementMax()">−</button>
+                    <input type="number" id="maxNumber" class="number-input" value="20" min="1" max="100"
+                        onchange="validateRange()">
+                    <button class="btn-number" onclick="incrementMax()">+</button>
+                </div>
+            </div>
+
+            <button class="btn-start" onclick="startGame()">🚀 시작</button>
+
+            <div class="timer-display" id="timer">00.00</div>
+        </div>
+
+        <div class="game-area" id="gameArea"></div>
+    </div>
+
+    <script>
+        let currentNumber = 1;
+        let maxNumber = 20;
+        let startTime = null;
+        let timerInterval = null;
+        let gameActive = false;
+
+        function decrementMin() {
+            const input = document.getElementById('minNumber');
+            let value = parseInt(input.value) || 1;
+            if (value > 1) {
+                input.value = value - 1;
+                validateRange();
+            }
+        }
+
+        function incrementMin() {
+            const input = document.getElementById('minNumber');
+            let value = parseInt(input.value) || 1;
+            if (value < 100) {
+                input.value = value + 1;
+                validateRange();
+            }
+        }
+
+        function decrementMax() {
+            const input = document.getElementById('maxNumber');
+            let value = parseInt(input.value) || 1;
+            if (value > 1) {
+                input.value = value - 1;
+                validateRange();
+            }
+        }
+
+        function incrementMax() {
+            const input = document.getElementById('maxNumber');
+            let value = parseInt(input.value) || 1;
+            if (value < 100) {
+                input.value = value + 1;
+                validateRange();
+            }
+        }
+
+        function validateRange() {
+            const minInput = document.getElementById('minNumber');
+            const maxInput = document.getElementById('maxNumber');
+
+            let min = parseInt(minInput.value) || 1;
+            let max = parseInt(maxInput.value) || 1;
+
+            // Ensure values are within 1-100
+            min = Math.max(1, Math.min(100, min));
+            max = Math.max(1, Math.min(100, max));
+
+            // Ensure min <= max
+            if (min > max) {
+                max = min;
+            }
+
+            minInput.value = min;
+            maxInput.value = max;
+        }
+
+        function startGame() {
+            if (gameActive) return;
+
+            validateRange();
+            const min = parseInt(document.getElementById('minNumber').value);
+            const max = parseInt(document.getElementById('maxNumber').value);
+
+            currentNumber = min;
+            maxNumber = max;
+            gameActive = true;
+
+            // Clear game area
+            const gameArea = document.getElementById('gameArea');
+            gameArea.innerHTML = '';
+
+            // Reset timer
+            document.getElementById('timer').textContent = '00.00';
+
+            // Generate number boxes
+            generateNumbers(min, max);
+
+            // Start timer
+            startTime = Date.now();
+            timerInterval = setInterval(updateTimer, 10);
+        }
+
+        function generateNumbers(min, max) {
+            const gameArea = document.getElementById('gameArea');
+            const areaRect = gameArea.getBoundingClientRect();
+            const numbers = [];
+            const positions = [];
+
+            for (let i = min; i <= max; i++) {
+                numbers.push(i);
+            }
+
+            // Place numbers randomly without overlap
+            numbers.forEach(num => {
+                const box = document.createElement('div');
+                box.className = 'number-box';
+                box.dataset.number = num;
+
+                const text = document.createElement('div');
+                text.className = 'number-text';
+                text.textContent = num;
+                box.appendChild(text);
+
+                // Approximate box size (will adjust based on actual content)
+                const boxWidth = 80;
+                const boxHeight = 70;
+                const margin = 40;
+                const spacing = 20; // Minimum space between boxes
+
+                let x, y, attempts = 0;
+                let validPosition = false;
+
+                // Try to find a non-overlapping position
+                while (!validPosition && attempts < 100) {
+                    x = Math.random() * (areaRect.width - boxWidth - margin * 2) + margin;
+                    y = Math.random() * (areaRect.height - boxHeight - margin * 2) + margin;
+
+                    validPosition = true;
+                    for (const pos of positions) {
+                        const dx = Math.abs(x - pos.x);
+                        const dy = Math.abs(y - pos.y);
+
+                        if (dx < boxWidth + spacing && dy < boxHeight + spacing) {
+                            validPosition = false;
+                            break;
+                        }
+                    }
+
+                    attempts++;
+                }
+
+                positions.push({ x, y });
+
+                box.style.left = x + 'px';
+                box.style.top = y + 'px';
+
+                box.addEventListener('click', () => handleNumberClick(num, box));
+
+                gameArea.appendChild(box);
+            });
+        }
+
+        function handleNumberClick(num, box) {
+            if (!gameActive) return;
+
+            if (num === currentNumber) {
+                // Correct click
+                box.classList.add('clicked');
+                currentNumber++;
+
+                // Check if game is complete
+                if (currentNumber > maxNumber) {
+                    completeGame();
+                }
+            } else {
+                // Wrong click
+                showError();
+            }
+        }
+
+        function updateTimer() {
+            const elapsed = (Date.now() - startTime) / 1000;
+            const seconds = Math.floor(elapsed);
+            const centiseconds = Math.floor((elapsed - seconds) * 100);
+
+            document.getElementById('timer').textContent =
+                String(seconds).padStart(2, '0') + '.' + String(centiseconds).padStart(2, '0');
+        }
+
+        function showError() {
+            const errorMsg = document.createElement('div');
+            errorMsg.className = 'error-message';
+            errorMsg.textContent = '❌ 잘못된 숫자입니다!';
+            document.body.appendChild(errorMsg);
+
+            setTimeout(() => {
+                errorMsg.style.animation = 'errorPulse 0.3s ease reverse';
+                setTimeout(() => {
+                    document.body.removeChild(errorMsg);
+                }, 300);
+            }, 800);
+        }
+
+        function completeGame() {
+            gameActive = false;
+            clearInterval(timerInterval);
+
+            const finalTime = document.getElementById('timer').textContent;
+
+            const completionMsg = document.createElement('div');
+            completionMsg.className = 'completion-message';
+            completionMsg.innerHTML = `
+                🎉 완료! 🎉
+                <div class="completion-time">⏱️ ${finalTime}초</div>
+            `;
+            document.body.appendChild(completionMsg);
+
+            setTimeout(() => {
+                completionMsg.classList.add('show');
+            }, 50);
+
+            setTimeout(() => {
+                completionMsg.style.animation = 'completionPop 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) reverse';
+                setTimeout(() => {
+                    document.body.removeChild(completionMsg);
+                }, 500);
+            }, 3000);
+        }
+    </script>
+</body>
+
+</html>
